@@ -1,0 +1,4 @@
+[
+  {"name":"sc-crc32","latest":"0.1.0","safety_tier":"pure","yanked":false,"has_yanked":false,"all_yanked":false,"versions":1,"min_compiler":null,"deps":[],"rev_deps":["sc-frame"]},
+  {"name":"sc-frame","latest":"0.1.0","safety_tier":"pure","yanked":false,"has_yanked":false,"all_yanked":false,"versions":1,"min_compiler":null,"deps":["sc-crc32"],"rev_deps":[]}
+]

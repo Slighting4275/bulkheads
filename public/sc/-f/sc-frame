@@ -1,0 +1,1 @@
+{"name":"sc-frame","vers":"0.1.0","deps":[{"name":"sc-crc32","req":"^0.1.0","kind":"normal"}],"cksum":"bbed5470bca1ae6406f38ac01020fb0c0e4b1475ac8ffd055c0f4d3e5aa6aeff","tree_cksum":"2e56fde5851e3cc6bb538d40c823e5e5c915d4c19347c78b2585906eda6622c2","safety_tier":"pure","min_compiler":null,"yanked":false}

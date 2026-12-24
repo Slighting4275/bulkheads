@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bulkheads - MemSafeC Package Registry</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Bulkheads - MemSafeC Package Registry</h1>
+<p class="muted">Static sparse index catalog &middot; <code>dl</code> template: <code>https://slighting4275.github.io/bulkheads/dl/{crate}/{version}/{crate}-{version}.tar.gz</code> &middot; <a href="registry-summary.json">registry-summary.json</a> &middot; <a href="search-index.json">search-index.json</a></p>
+</header>
+<section class="stats">
+<div class="stat"><span class="muted">Packages</span><strong>2</strong></div>
+<div class="stat"><span class="muted">Versions</span><strong>2</strong></div>
+<div class="stat"><span class="muted">Pure Safe C23</span><strong>2</strong></div>
+<div class="stat"><span class="muted">Fil-C C Bridge</span><strong>0</strong></div>
+</section>
+<section class="controls" aria-label="Filter packages">
+<input id="q" type="search" placeholder="Filter packages by name..." aria-label="Search packages">
+<select id="tier" aria-label="Safety tier filter">
+<option value="all">All tiers</option>
+<option value="pure">pure only</option>
+<option value="filc-c">filc-c only</option>
+</select>
+<select id="yanked" aria-label="Yanked filter">
+<option value="all">All statuses</option>
+<option value="active">Active only</option>
+<option value="yanked">Yanked only</option>
+</select>
+</section>
+<ul id="catalog" class="pkg-list">
+<li class="pkg-card"><div><a class="pkg-title" href="pkg/sc-crc32/index.html">sc-crc32</a> <span class="muted">v0.1.0</span></div><div><span class="badge badge-pure">pure</span> <span class="muted">1 version</span></div></li>
+<li class="pkg-card"><div><a class="pkg-title" href="pkg/sc-frame/index.html">sc-frame</a> <span class="muted">v0.1.0</span></div><div><span class="badge badge-pure">pure</span> <span class="muted">1 version</span></div></li>
+</ul>
+<script>
+(function(){
+  var list=document.getElementById('catalog');
+  var q=document.getElementById('q');
+  var tier=document.getElementById('tier');
+  var yanked=document.getElementById('yanked');
+  var items=[];
+  function badge(text,cls){var s=document.createElement('span');s.className='badge '+cls;s.textContent=text;return s;}
+  function render(){
+    var needle=q.value.trim().toLowerCase();
+    var tv=tier.value, yv=yanked.value;
+    list.textContent='';
+    items.forEach(function(p){
+      if(needle && p.name.toLowerCase().indexOf(needle)===-1) return;
+      if(tv!=='all' && p.safety_tier!==tv) return;
+      if(yv==='active' && p.all_yanked) return;
+      if(yv==='yanked' && !p.has_yanked && !p.all_yanked) return;
+      var li=document.createElement('li');li.className='pkg-card';
+      var left=document.createElement('div');
+      var a=document.createElement('a');a.className='pkg-title';
+      a.href='pkg/'+encodeURIComponent(p.name)+'/index.html';a.textContent=p.name;
+      var ver=document.createElement('span');ver.className='muted';ver.textContent=' v'+p.latest;
+      left.appendChild(a);left.appendChild(ver);
+      var right=document.createElement('div');
+      right.appendChild(badge(p.safety_tier,p.safety_tier==='pure'?'badge-pure':'badge-filc'));
+      right.appendChild(document.createTextNode(' '));
+      if(p.all_yanked){right.appendChild(badge('yanked','badge-yanked'));right.appendChild(document.createTextNode(' '));}
+      var vc=document.createElement('span');vc.className='muted';
+      vc.textContent=p.versions+(p.versions===1?' version':' versions');
+      right.appendChild(vc);
+      li.appendChild(left);li.appendChild(right);list.appendChild(li);
+    });
+  }
+  fetch('search-index.json').then(function(r){return r.json();}).then(function(d){
+    items=d;q.addEventListener('input',render);tier.addEventListener('change',render);yanked.addEventListener('change',render);
+  }).catch(function(){});
+})();
+</script>
+</main>
+</body>
+</html>
