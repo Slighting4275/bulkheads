@@ -1,34 +1,79 @@
-name: Deploy Bulkheads Pages
+name: Verify and Deploy Bulkheads Pages
 
 on:
   push:
+    branches: ["main"]
+  pull_request:
     branches: ["main"]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Checkout bulkheads
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Checkout MemSafeC (main)
+        uses: actions/checkout@v6
+        with:
+          repository: Slighting4275/MemSafeC
+          ref: main
+          path: _memsafec
+          persist-credentials: false
+
+      - name: Set up pinned Fil-C
+        id: filc
+        uses: ./_memsafec/.github/actions/setup-filc
+
+      - name: Link the pinned Fil-C installation
+        env:
+          FILC_ROOT: ${{ steps.filc.outputs.root }}
+        run: sudo ln -sT "$FILC_ROOT" /opt/fil
+
+      - name: Build safec23 release compiler
+        working-directory: _memsafec
+        run: make -j4 release
+
+      - name: Verify registry and rebuild catalog deterministically
+        env:
+          SAFEC23_BIN: ${{ github.workspace }}/_memsafec/build/safec23
+        run: ./scripts/verify_and_build.sh --check-public --out-dir _stage/public
+
+      - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+
+      - name: Upload verified Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _stage/public
+
   deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
