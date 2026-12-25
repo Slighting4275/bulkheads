@@ -1,0 +1,1 @@
+{"name":"sc-sha256","vers":"0.1.0","deps":[{"name":"sc-hex","req":"^0.1.0","kind":"normal"}],"cksum":"7eac228adb6687f150c8f0defa5e6199f23b1ae2008a5517acbe565ada521715","tree_cksum":"1a0ebfa70e3b94a2a5e7225dc2eca77f5c60e3175efc078fb603270217a79753","safety_tier":"pure","min_compiler":"20.3.0","yanked":false}

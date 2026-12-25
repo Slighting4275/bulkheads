@@ -1,11 +1,11 @@
 {
   "index_version": 1,
   "dl": "https://slighting4275.github.io/bulkheads/dl/{crate}/{version}/{crate}-{version}.tar.gz",
-  "total_packages": 2,
-  "total_versions": 2,
-  "pure_packages": 2,
-  "filc_c_packages": 0,
-  "pure_versions": 2,
-  "filc_c_versions": 0,
+  "total_packages": 5,
+  "total_versions": 5,
+  "pure_packages": 4,
+  "filc_c_packages": 1,
+  "pure_versions": 4,
+  "filc_c_versions": 1,
   "yanked_versions": 0
 }
